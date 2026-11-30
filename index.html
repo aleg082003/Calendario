@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendario de adviento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Caveat:wght@500;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbf3e8;
+    --paper: #fffaf2;
+    --ink: #3a1f1d;
+    --ink-soft: #7a5a55;
+    --red: #b8323a;
+    --red-dark: #8e2129;
+    --green: #2e5a4c;
+    --pink: #e98aa0;
+    --cream: #f1dfc2;
+    --gold: #d9a441;
+    --recess: #4a2622;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(233,138,160,.18), transparent 40%),
+      radial-gradient(circle at 85% 30%, rgba(217,164,65,.14), transparent 40%),
+      radial-gradient(rgba(58,31,29,.06) 1px, transparent 1px);
+    background-size: auto, auto, 18px 18px;
+    color: var(--ink);
+    font-family: "Nunito", system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---------- cielo con corazones y nieve ---------- */
+  #sky { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  #sky span {
+    position: absolute; top: -40px; font-size: 14px; opacity: .5;
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(260deg); }
+  }
+
+  /* ---------- cabecera ---------- */
+  header { position: relative; z-index: 1; text-align: center; padding: 40px 16px 8px; }
+  .eyebrow {
+    margin: 0; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+    font-size: 12px; color: var(--red);
+  }
+  h1 {
+    font-family: "Fraunces", Georgia, serif; font-weight: 700;
+    font-size: clamp(40px, 9vw, 72px); line-height: 1; margin: 10px 0 6px;
+  }
+  h1 .heart { color: var(--red); display: inline-block; animation: beat 1.6s ease-in-out infinite; }
+  @keyframes beat { 0%,100%{transform:scale(1)} 15%{transform:scale(1.18)} 30%{transform:scale(1)} 45%{transform:scale(1.12)} }
+  .sub {
+    font-family: "Caveat", cursive; font-size: clamp(22px, 4.5vw, 28px);
+    color: var(--ink-soft); margin: 0 auto; max-width: 560px;
+  }
+  .preview-badge {
+    display: inline-block; margin-top: 12px; background: var(--ink); color: #fff;
+    font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; letter-spacing: .05em;
+  }
+
+  /* ---------- rejilla de puertas ---------- */
+  main { position: relative; z-index: 1; padding: 20px 16px 24px; }
+  .grid {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: clamp(8px, 2vw, 16px);
+    max-width: 640px; margin: 0 auto;
+  }
+  .door {
+    position: relative; aspect-ratio: 1 / 1.08;
+    border: 0; padding: 0; cursor: pointer;
+    border-radius: 12px; background: var(--recess);
+    perspective: 700px; font: inherit; color: inherit;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,.5);
+  }
+  .door:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .inside {
+    position: absolute; inset: 4px; border-radius: 9px;
+    background: var(--paper); display: grid; place-items: center;
+    font-size: clamp(22px, 6vw, 40px);
+  }
+  .flap {
+    position: absolute; inset: 0; border-radius: 12px;
+    display: grid; place-items: center;
+    transform-origin: left center;
+    transition: transform .9s cubic-bezier(.3,1.3,.5,1);
+    box-shadow: 0 4px 0 rgba(0,0,0,.18), 0 8px 18px rgba(58,31,29,.18);
+    z-index: 2;
+  }
+  .flap::before {
+    content: ""; position: absolute; inset: 5px; border-radius: 8px;
+    border: 1.5px dashed rgba(255,255,255,.45);
+  }
+  .num {
+    font-family: "Fraunces", Georgia, serif; font-weight: 700;
+    font-size: clamp(20px, 5.5vw, 36px); color: #fff;
+    text-shadow: 0 2px 0 rgba(0,0,0,.15);
+  }
+  .c0 .flap { background: var(--red); }
+  .c1 .flap { background: var(--green); }
+  .c2 .flap { background: var(--pink); }
+  .c3 .flap { background: var(--cream); }
+  .c3 .num { color: var(--red-dark); text-shadow: none; }
+  .c3 .flap::before { border-color: rgba(142,33,41,.35); }
+
+  .door.locked .flap::after {
+    content: "🔒"; position: absolute; right: 7px; bottom: 5px; font-size: 11px; opacity: .55;
+  }
+  .door.today .flap { animation: glow 1.8s ease-in-out infinite; }
+  .door.today::after {
+    content: "¡hoy!"; position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+    background: var(--gold); color: var(--ink); font-size: 11px; font-weight: 700;
+    padding: 1px 8px; border-radius: 999px; z-index: 3; white-space: nowrap;
+  }
+  @keyframes glow {
+    0%,100% { box-shadow: 0 4px 0 rgba(0,0,0,.18), 0 0 0 0 rgba(217,164,65,.0); }
+    50%     { box-shadow: 0 4px 0 rgba(0,0,0,.18), 0 0 0 6px rgba(217,164,65,.55); }
+  }
+  .door.open { z-index: 2; }
+  .door.open .flap { transform: rotateY(-108deg); animation: none; }
+  .door.open::after { display: none; }
+  .door.shake { animation: shake .45s; }
+  @keyframes shake {
+    20%{transform:translateX(-5px) rotate(-2deg)} 40%{transform:translateX(5px) rotate(2deg)}
+    60%{transform:translateX(-3px)} 80%{transform:translateX(3px)}
+  }
+
+  footer {
+    position: relative; z-index: 1; text-align: center;
+    font-family: "Caveat", cursive; font-size: 26px; color: var(--ink-soft);
+    padding: 8px 16px 40px;
+  }
+
+  /* ---------- ventana del regalo ---------- */
+  .modal {
+    position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+    padding: 16px; background: rgba(40,15,15,.55); backdrop-filter: blur(4px);
+  }
+  .modal[hidden] { display: none; }
+  .card {
+    position: relative; width: 100%; max-width: 440px; max-height: calc(100vh - 32px); overflow-y: auto;
+    background: var(--paper); border-radius: 22px; padding: 30px 24px 26px; text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,.35);
+    animation: pop .5s cubic-bezier(.3,1.5,.5,1);
+  }
+  @keyframes pop { from { transform: scale(.6) rotate(-4deg); opacity: 0; } }
+  .close {
+    position: absolute; top: 10px; right: 12px; border: 0; background: transparent;
+    font-size: 26px; line-height: 1; cursor: pointer; color: var(--ink-soft); padding: 6px;
+  }
+  .tag {
+    display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    color: #fff; background: var(--red); padding: 4px 12px; border-radius: 999px;
+  }
+  .tipo-plan .tag { background: var(--green); }
+  .tipo-vale .tag { background: var(--gold); color: var(--ink); }
+  .tipo-meme .tag { background: var(--pink); }
+  .tipo-broma .tag { background: var(--ink); }
+  .tipo-reto .tag { background: #6a4c93; }
+  .day-label { display: block; margin-top: 8px; font-size: 13px; color: var(--ink-soft); font-weight: 600; }
+  .big-emoji { font-size: 64px; margin: 10px 0 2px; animation: wiggle 2.4s ease-in-out infinite; display: inline-block; }
+  @keyframes wiggle { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-8deg)} 75%{transform:rotate(8deg)} }
+  .card h2 { font-family: "Fraunces", Georgia, serif; font-size: 28px; line-height: 1.15; margin: 6px 0 12px; }
+  .msg { font-size: 17px; line-height: 1.55; margin: 0 0 12px; }
+  .card img { display: block; max-width: 100%; margin: 12px auto; border-radius: 12px; }
+  .missing {
+    border: 2px dashed var(--pink); border-radius: 12px; padding: 14px; margin: 12px 0;
+    color: var(--ink-soft); font-size: 14px;
+  }
+  .nota { font-family: "Caveat", cursive; font-size: 26px; color: var(--red-dark); margin: 6px 0 0; }
+  .tipo-vale .ticket {
+    border: 2px dashed var(--gold); border-radius: 14px; padding: 14px 12px 4px; margin: 6px 0 12px;
+    background: repeating-linear-gradient(45deg, rgba(217,164,65,.07) 0 10px, transparent 10px 20px);
+  }
+  .tipo-vale .ticket h2 { margin-top: 0; }
+  .fine { font-size: 12px; color: var(--ink-soft); margin: 0 0 8px; }
+
+  /* ---------- avisito ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 140%);
+    background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 14px;
+    font-weight: 600; z-index: 30; transition: transform .35s; max-width: calc(100vw - 32px); text-align: center;
+  }
+  .toast.show { transform: translate(-50%, 0); }
+
+  .burst { position: fixed; z-index: 25; pointer-events: none; font-size: 20px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+
+<header>
+  <p class="eyebrow">Calendario de adviento</p>
+  <h1 id="titulo"></h1>
+  <p class="sub" id="sub"></p>
+  <div id="badge"></div>
+</header>
+
+<main>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer id="pie"></footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="card" id="card" role="dialog" aria-modal="true">
+    <button class="close" id="cerrar" aria-label="Cerrar">×</button>
+    <div id="contenido"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<!-- Todo lo que se puede editar está en contenido.js -->
+<script src="contenido.js"></script>
+<script>
+(function () {
+  var C = window.CONFIG, DIAS = window.DIAS;
+  var ANIO = C.anio;
+
+  var TIPOS = {
+    regalo: { label: "Regalo", emoji: "🎁" },
+    plan:   { label: "Plan juntos", emoji: "📅" },
+    vale:   { label: "Vale canjeable", emoji: "🎟️" },
+    meme:   { label: "Meme del día", emoji: "😂" },
+    carta:  { label: "Cartita", emoji: "💌" },
+    reto:   { label: "Reto", emoji: "🎯" },
+    broma:  { label: "Top secret", emoji: "🤫" }
+  };
+
+  // ----- fecha "de hoy" (o simulada en modo prueba) -----
+  var params = new URLSearchParams(location.search);
+  var preview = !!C.claveVistaPrevia && params.get("preview") === C.claveVistaPrevia;
+  var hoy = new Date();
+  var diaSimulado = parseInt(params.get("dia"), 10);
+  if (preview) {
+    hoy = isNaN(diaSimulado) ? new Date(ANIO, 11, 31) : new Date(ANIO, 11, diaSimulado, 12);
+  }
+  function fechaDe(d) { return new Date(ANIO, 11, d); }          // 1 dic a las 00:00, etc.
+  function disponible(d) { return hoy >= fechaDe(d); }
+  function diasQueFaltan(d) { return Math.ceil((fechaDe(d) - hoy) / 864e5); }
+  var hoyDic = (hoy.getFullYear() === ANIO && hoy.getMonth() === 11) ? hoy.getDate() : null;
+
+  // ----- puertas ya abiertas (se recuerdan en su móvil) -----
+  var KEY = "adviento-" + ANIO;
+  var abiertas = [];
+  function cargar() {
+    if (preview) return;
+    try { abiertas = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { abiertas = []; }
+  }
+  function guardar() {
+    if (preview) return;
+    try { localStorage.setItem(KEY, JSON.stringify(abiertas)); } catch (e) {}
+  }
+  cargar();
+
+  function datosDe(d) {
+    for (var i = 0; i < DIAS.length; i++) if (DIAS[i].dia === d) return DIAS[i];
+    return { dia: d, tipo: "carta", titulo: "Sorpresa", mensaje: "" };
+  }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+      .replace(/\n/g, "<br>");
+  }
+
+  // ----- cabecera -----
+  document.title = "Para " + C.nombre + " 🎄";
+  document.getElementById("titulo").innerHTML = "Para " + esc(C.nombre) + ' <span class="heart">♥</span>';
+  var sub = document.getElementById("sub");
+  if (hoy < fechaDe(1)) {
+    var f = diasQueFaltan(1);
+    sub.textContent = f <= 1 ? C.textoAntes.replace("{n}", "1 día") : C.textoAntes.replace("{n}", f + " días");
+  } else if (hoyDic && hoyDic <= 25) {
+    sub.textContent = C.textoDurante.replace("{n}", hoyDic);
+  } else {
+    sub.textContent = C.textoDespues;
+  }
+  if (preview) {
+    document.getElementById("badge").innerHTML = '<span class="preview-badge">MODO PRUEBA · ' +
+      (isNaN(diaSimulado) ? "todo abierto" : "simulando " + diaSimulado + " de diciembre") + "</span>";
+  }
+  document.getElementById("pie").textContent = C.firma;
+
+  // ----- nieve y corazones -----
+  var sky = document.getElementById("sky");
+  var cosas = ["❄", "♥", "❄", "✦", "♥", "❄"];
+  for (var s = 0; s < 22; s++) {
+    var sp = document.createElement("span");
+    sp.textContent = cosas[s % cosas.length];
+    sp.style.left = Math.random() * 100 + "vw";
+    sp.style.fontSize = 10 + Math.random() * 14 + "px";
+    sp.style.color = sp.textContent === "♥" ? "#e98aa0" : "#c9b8a6";
+    sp.style.animationDuration = 9 + Math.random() * 12 + "s";
+    sp.style.animationDelay = -Math.random() * 20 + "s";
+    sky.appendChild(sp);
+  }
+
+  // ----- construir las puertas en orden del 1 al 25 -----
+  var ORDEN = [];
+  for (var o = 1; o <= 25; o++) ORDEN.push(o);
+  var grid = document.getElementById("grid");
+  ORDEN.forEach(function (d, i) {
+    var b = document.createElement("button");
+    b.className = "door c" + ((d - 1) % 4);
+    b.dataset.dia = d;
+    b.setAttribute("aria-label", "Día " + d);
+    var dentro = disponible(d) ? (datosDe(d).emoji || TIPOS[datosDe(d).tipo].emoji) : "";
+    b.innerHTML = '<span class="inside">' + dentro + '</span><span class="flap"><span class="num">' + d + "</span></span>";
+    pintar(b);
+    b.addEventListener("click", function () { pulsar(b); });
+    grid.appendChild(b);
+  });
+
+  function pintar(b) {
+    var d = +b.dataset.dia;
+    b.classList.toggle("locked", !disponible(d));
+    b.classList.toggle("open", abiertas.indexOf(d) > -1);
+    b.classList.toggle("today", disponible(d) && abiertas.indexOf(d) === -1 && d === hoyDic);
+  }
+
+  function pulsar(b) {
+    var d = +b.dataset.dia;
+    if (!disponible(d)) {
+      b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+      var n = diasQueFaltan(d);
+      var frases = C.frasesBloqueado;
+      var frase = frases[Math.floor(Math.random() * frases.length)];
+      toast(frase.replace("{n}", n === 1 ? "1 día" : n + " días"));
+      return;
+    }
+    if (abiertas.indexOf(d) === -1) {
+      abiertas.push(d); guardar(); pintar(b); explotar(b);
+      setTimeout(function () { abrirModal(d); }, 750);
+    } else {
+      abrirModal(d);
+    }
+  }
+
+  // ----- ventana con el regalo -----
+  var modal = document.getElementById("modal");
+  var card = document.getElementById("card");
+  function abrirModal(d) {
+    var x = datosDe(d), t = TIPOS[x.tipo] || TIPOS.carta;
+    var h = '<span class="tag">' + t.label + '</span><span class="day-label">' + d + " de diciembre</span>";
+    h += '<div class="big-emoji">' + (x.emoji || t.emoji) + "</div>";
+    if (x.tipo === "vale") {
+      h += '<div class="ticket"><h2>' + esc(x.titulo) + '</h2><p class="fine">' + esc(x.condiciones || "Canjeable cuando tú quieras. No caduca.") + "</p></div>";
+    } else {
+      h += "<h2>" + esc(x.titulo) + "</h2>";
+    }
+    if (x.mensaje) h += '<p class="msg">' + esc(x.mensaje) + "</p>";
+    if (x.imagen) {
+      h += '<img src="' + esc(x.imagen) + '" alt="" onerror="this.outerHTML=\'<div class=missing>Aquí va una imagen: ' +
+           esc(x.imagen).replace(/'/g, "") + '</div>\'">';
+    }
+    if (x.enlace) h += '<p class="msg"><a href="' + esc(x.enlace) + '" target="_blank" rel="noopener">' + esc(x.textoEnlace || "Ábrelo aquí") + "</a></p>";
+    if (x.nota) h += '<p class="nota">' + esc(x.nota) + "</p>";
+    document.getElementById("contenido").innerHTML = h;
+    card.className = "card tipo-" + x.tipo;
+    modal.hidden = false;
+    document.getElementById("cerrar").focus();
+  }
+  function cerrarModal() { modal.hidden = true; }
+  document.getElementById("cerrar").addEventListener("click", cerrarModal);
+  modal.addEventListener("click", function (e) { if (e.target === modal) cerrarModal(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") cerrarModal(); });
+
+  // ----- avisito -----
+  var toastEl = document.getElementById("toast"), toastT;
+  function toast(txt) {
+    toastEl.textContent = txt; toastEl.classList.add("show");
+    clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+  }
+
+  // ----- explosión de corazones -----
+  function explotar(b) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !Element.prototype.animate) return;
+    var r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var em = ["❤️", "✨", "💖", "⭐", "🎄", "💕"];
+    for (var i = 0; i < 22; i++) {
+      var p = document.createElement("span");
+      p.className = "burst"; p.textContent = em[i % em.length];
+      p.style.left = cx + "px"; p.style.top = cy + "px";
+      document.body.appendChild(p);
+      var a = Math.random() * Math.PI * 2, dist = 60 + Math.random() * 110;
+      p.animate([
+        { transform: "translate(-50%,-50%) scale(.4)", opacity: 1 },
+        { transform: "translate(calc(-50% + " + Math.cos(a) * dist + "px), calc(-50% + " + (Math.sin(a) * dist + 40) + "px)) scale(1.1) rotate(" + (Math.random() * 360) + "deg)", opacity: 0 }
+      ], { duration: 900 + Math.random() * 500, easing: "cubic-bezier(.2,.7,.4,1)" }).onfinish = (function (el) { return function () { el.remove(); }; })(p);
+    }
+  }
+})();
+</script>
+</body>
+</html>

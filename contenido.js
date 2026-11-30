@@ -1,0 +1,158 @@
+/* =====================================================================
+   ✏️  AQUÍ EDITAS TODO EL CALENDARIO
+   ---------------------------------------------------------------------
+   - Cambia los textos entre comillas "..." como quieras.
+   - Para un salto de línea dentro de un texto escribe \n
+   - Si quieres poner comillas dentro de un texto usa ‘ ’ o \"
+   - No borres las comas del final de cada línea ni las llaves { }.
+
+   TIPOS disponibles (cambian la etiqueta y el color de la tarjeta):
+     "regalo"  🎁   "plan"  📅   "vale"  🎟️   "meme"  😂
+     "carta"   💌   "reto"  🎯   "broma" 🤫
+
+   CAMPOS de cada día (todos opcionales salvo dia, tipo y titulo):
+     emoji       → el dibujito que se ve al abrir la puerta
+     titulo      → el título grande
+     mensaje     → el texto
+     imagen      → ruta a una foto/meme, ej: "memes/dia03.jpg"
+                   (mete la imagen en la carpeta memes con ese nombre)
+     enlace      → un link (canción de Spotify, vídeo, etc.)
+     textoEnlace → el texto del link
+     nota        → frase final en letra “a mano”
+     condiciones → solo para los vales (la letra pequeña)
+
+   PARA PROBARLO TÚ SIN ESPERAR:
+     index.html?preview=CLAVE           → todas las puertas abiertas
+     index.html?preview=CLAVE&dia=10    → como si fuera el 10 de diciembre
+   (CLAVE es lo que pongas en claveVistaPrevia; no se la digas 😉)
+   ===================================================================== */
+
+window.CONFIG = {
+  nombre: "María",
+  anio: 2026,
+  claveVistaPrevia: "chuleta-secreta",
+  firma: "Con todo mi amor, Ale ♥",
+
+  textoAntes:   "Faltan {n} para que empiece lo bueno…",
+  textoDurante: "Hoy es {n} de diciembre: tienes una puerta nueva esperándote",
+  textoDespues: "¡Feliz Navidad, mi amor! Puedes volver a abrir todas las puertas",
+
+  // Lo que sale si intenta abrir una puerta antes de tiempo ({n} = días que faltan)
+  frasesBloqueado: [
+    "Quieta ahí, cotilla 👀 Faltan {n}",
+    "Ni lo intentes, María 😏 Faltan {n}",
+    "Paciencia, que es una virtud… faltan {n}",
+    "Esta puerta está cerrada con amor y candado 🔒 ({n})",
+    "Error 404: paciencia no encontrada. Faltan {n}"
+  ]
+};
+
+window.DIAS = [
+  { dia: 1, tipo: "carta", emoji: "💌",
+    titulo: "Empieza la cuenta atrás",
+    mensaje: "Durante 25 días vas a tener una sorpresa cada día. Algunas serán regalos, otras planes, otras tonterías… pero todas son para ti.\n\nRegla número 1: no se vale abrir puertas antes de tiempo.",
+    nota: "Te quiero muchísimo" },
+
+  { dia: 2, tipo: "vale", emoji: "💆‍♀️",
+    titulo: "Vale por un masaje de 20 minutos",
+    condiciones: "Sin quejas, sin prisas y sin ‘ya está, ¿no?’ a los 5 minutos." },
+
+  { dia: 3, tipo: "meme", emoji: "😂",
+    titulo: "Hoy no nos vemos, pero toma esto",
+    imagen: "memes/dia03.jpg",
+    nota: "Literalmente tú" },
+
+  { dia: 4, tipo: "plan", emoji: "🍿",
+    titulo: "Noche de peli, manta y chocolate",
+    mensaje: "Tú eliges la peli (sí, aunque sea una que ya hemos visto 7 veces). Yo pongo las palomitas y el chocolate caliente." },
+
+  { dia: 5, tipo: "broma", emoji: "🤫",
+    titulo: "✏️ VUESTRA BROMA INTERNA AQUÍ",
+    mensaje: "✏️ Cambia este texto en contenido.js" },
+
+  { dia: 6, tipo: "vale", emoji: "🍕",
+    titulo: "Vale por ‘tú eliges dónde cenamos’",
+    condiciones: "Y yo no puedo decir ‘lo que tú quieras’ y luego vetar todas las opciones." },
+
+  { dia: 7, tipo: "regalo", emoji: "🛍️",
+    titulo: "Algo bonito de Zara",
+    mensaje: "Hoy toca regalo de verdad: una prenda de Zara.\n✏️ (Cámbialo por una pista o por lo que sea exactamente)",
+    nota: "Te va a quedar mejor que a la modelo" },
+
+  { dia: 8, tipo: "meme", emoji: "🤣",
+    titulo: "Meme del día",
+    imagen: "memes/dia08.jpg" },
+
+  { dia: 9, tipo: "reto", emoji: "📸",
+    titulo: "Reto: la foto más fea",
+    mensaje: "La próxima vez que nos veamos hay que hacerse la foto más fea posible juntos. Gana quien salga peor. Premio: el otro invita al café." },
+
+  { dia: 10, tipo: "plan", emoji: "🔭",
+    titulo: "Nos vamos a la Casa de la Ciencia",
+    mensaje: "Plan de cerebritos: visita a la Casa de la Ciencia. Prometo no hacerme el listo leyendo todos los carteles en voz alta.\n✏️ (Pon aquí el día que vais)" },
+
+  { dia: 11, tipo: "vale", emoji: "🥐",
+    titulo: "Vale por un desayuno a domicilio",
+    condiciones: "Incluye cruasán, zumo y mucho amor. Cafetería o casero, tú decides." },
+
+  { dia: 12, tipo: "broma", emoji: "🤫",
+    titulo: "✏️ OTRA BROMA INTERNA",
+    mensaje: "✏️ Cambia este texto en contenido.js" },
+
+  { dia: 13, tipo: "meme", emoji: "🐸",
+    titulo: "Meme terapéutico",
+    imagen: "memes/dia13.jpg" },
+
+  { dia: 14, tipo: "regalo", emoji: "🍫",
+    titulo: "Un pequeño capricho",
+    mensaje: "Tus chuches / chocolate favoritos. Porque te lo mereces y porque sé que te pones de mal humor con hambre.\n✏️ (Cámbialo por lo que le guste)" },
+
+  { dia: 15, tipo: "plan", emoji: "🍷",
+    titulo: "Cena fuera, tú y yo",
+    mensaje: "Ponte guapa (más todavía, si se puede). Te llevo a cenar.\n✏️ (Pon el sitio o déjalo en sorpresa)",
+    nota: "Invito yo, obviamente" },
+
+  { dia: 16, tipo: "carta", emoji: "📝",
+    titulo: "10 cosas que me encantan de ti",
+    mensaje: "1. ✏️\n2. ✏️\n3. ✏️\n4. ✏️\n5. ✏️\n6. ✏️\n7. ✏️\n8. ✏️\n9. ✏️\n10. Que estés leyendo esto ahora mismo" },
+
+  { dia: 17, tipo: "meme", emoji: "😹",
+    titulo: "Hoy toca meme",
+    imagen: "memes/dia17.jpg" },
+
+  { dia: 18, tipo: "vale", emoji: "🏆",
+    titulo: "Vale por ganar una discusión",
+    condiciones: "Úsalo con cabeza: solo uno. Aunque ya sabemos que ganas casi todas igualmente." },
+
+  { dia: 19, tipo: "plan", emoji: "✨",
+    titulo: "Paseo por las luces de Navidad",
+    mensaje: "Bien abrigados, con algo calentito en la mano y viendo las luces. Plan cursi pero obligatorio." },
+
+  { dia: 20, tipo: "broma", emoji: "🤫",
+    titulo: "✏️ BROMA INTERNA Nº 3",
+    mensaje: "✏️ Cambia este texto en contenido.js" },
+
+  { dia: 21, tipo: "reto", emoji: "👩‍🍳",
+    titulo: "Reto MasterChef",
+    mensaje: "Cocinamos algo juntos que no hayamos hecho nunca. Si sale mal, pedimos pizza y aquí no ha pasado nada." },
+
+  { dia: 22, tipo: "meme", emoji: "🎶",
+    titulo: "Hoy no te veo, así que te mando música",
+    mensaje: "Una canción que me recuerda a ti.",
+    enlace: "", textoEnlace: "Escúchala aquí",
+    nota: "✏️ Pon el enlace de Spotify/YouTube arriba en ‘enlace’" },
+
+  { dia: 23, tipo: "vale", emoji: "🃏",
+    titulo: "Vale COMODÍN",
+    condiciones: "Vale por lo que tú quieras (dentro de lo legal y de mi presupuesto 😅)." },
+
+  { dia: 24, tipo: "regalo", emoji: "🎮",
+    titulo: "¡Un mando de la Xbox ROSA!",
+    mensaje: "Para que me ganes con estilo. Feliz Nochebuena, gamer.",
+    nota: "Ahora ya no tienes excusa cuando pierdas" },
+
+  { dia: 25, tipo: "carta", emoji: "🎄",
+    titulo: "Feliz Navidad, María",
+    mensaje: "✏️ Escribe aquí tu carta final. Este es el día para ponerte cursi del todo: lo que ha significado este año, lo que te gusta de ella, lo que tenéis pensado para el que viene…",
+    nota: "Te quiero" }
+];
