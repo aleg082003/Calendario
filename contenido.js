@@ -8,7 +8,13 @@
 
    TIPOS disponibles (cambian la etiqueta y el color de la tarjeta):
      "regalo"  🎁   "plan"  📅   "vale"  🎟️   "meme"  😂
-     "carta"   💌   "reto"  🎯   "broma" 🤫
+     "carta"   💌   "reto"  🎯   "broma" 🤫   "juego" 🎮
+   (escríbelos siempre en minúscula)
+
+   MINIJUEGO (tipo "juego", mira el día 3):
+     tituloJuego     → título de la pantalla del juego
+     perro           → nombre del yorkie
+     mensajeVictoria → el mensaje que le sale cuando gana
 
    CAMPOS de cada día (todos opcionales salvo dia, tipo y titulo):
      emoji       → el dibujito que se ve al abrir la puerta
@@ -27,6 +33,8 @@
    PARA PROBARLO TÚ SIN ESPERAR:
      index.html?preview=CLAVE           → todas las puertas abiertas
      index.html?preview=CLAVE&dia=10    → como si fuera el 10 de diciembre
+     index.html?reset=CLAVE             → vuelve a cerrar las puertas que TÚ
+                                          hayas abierto en tu móvil
    (CLAVE es lo que pongas en claveVistaPrevia; no se la digas 😉)
    ===================================================================== */
 
@@ -66,18 +74,23 @@ window.DIAS = [
     video: "memes/dia02.mp4",
     nota: "ayer no nos vimos pero mira esto" },
 
-  { dia: 3, tipo: "meme", emoji: "😂",
-    titulo: "Hoy no nos vemos, pero toma esto",
-    imagen: "memes/dia03.jpg",
-    nota: "Literalmente tú" },
+  { dia: 3, tipo: "juego", emoji: "❤️",
+    titulo: "Nuestro aniversarioooooo",
+    mensaje: "Hoy es mi Cumpleaños quiero hacer algo extrañooo. Ayuda a Bruno a llegar hasta ti 🐶",
+    // --- solo para el juego ---
+    tituloJuego: "¡Ayuda a Bruno!",
+    perro: "Bruno",
+    mensajeVictoria: "✏️ ¡Feliz aniversarioooo siempre juntos, mi amor! Eres la mejor novia del universo 3 años y los que quedan💕.",
+    nota: "" },
 
   { dia: 4, tipo: "plan", emoji: "🍿",
-    titulo: "Noche de peli, manta y chocolate",
-    mensaje: "Tú eliges la peli (sí, aunque sea una que ya hemos visto 7 veces). Yo pongo las palomitas y el chocolate caliente." },
+    titulo: "Hoy no vemoooooooh",
+    video: "memes/dia03.mp4",
+    mensaje: "Hoy estamos juntitos(mañana a lo mejor hay regalito) y es noche de rol, bruno se esta preparando ya" },
 
-  { dia: 5, tipo: "broma", emoji: "🤫",
-    titulo: "✏️ VUESTRA BROMA INTERNA AQUÍ",
-    mensaje: "✏️ Cambia este texto en contenido.js" },
+  { dia: 5, tipo: "regalo", emoji: "🎁",
+    titulo: "Regalitooooo",
+    mensaje: "Hoy puede ser puede ser puede seeeeeeeeeer, que haya un regalito" },
 
   { dia: 6, tipo: "vale", emoji: "🍕",
     titulo: "Vale por ‘tú eliges dónde cenamos’",

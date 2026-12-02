@@ -186,6 +186,20 @@
   .tipo-meme .tag { background: var(--pink); }
   .tipo-broma .tag { background: var(--ink); }
   .tipo-reto .tag { background: #6a4c93; }
+  .tipo-juego .tag { background: #3f7cac; }
+  .play-btn {
+    display: inline-block; margin: 4px 0 10px; cursor: pointer;
+    font: 700 18px "Nunito", system-ui, sans-serif; color: #fff;
+    background: #3f7cac; border: 0; border-radius: 999px; padding: 14px 30px;
+    box-shadow: 0 5px 0 #2c5a7e, 0 10px 20px rgba(63,124,172,.3);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .play-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #2c5a7e; }
+  .premio {
+    background: #fff3d6; border: 2px dashed var(--gold); border-radius: 14px; padding: 12px; margin: 4px 0 14px;
+  }
+  .premio span { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a6418; }
+  .premio p { font-family: "Caveat", cursive; font-size: 26px; line-height: 1.25; color: var(--red-dark); margin: 6px 0 0; }
   .day-label { display: block; margin-top: 8px; font-size: 13px; color: var(--ink-soft); font-weight: 600; }
   .big-emoji { font-size: 64px; margin: 10px 0 2px; animation: wiggle 2.4s ease-in-out infinite; display: inline-block; }
   @keyframes wiggle { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-8deg)} 75%{transform:rotate(8deg)} }
@@ -380,6 +394,7 @@
 
 <!-- Todo lo que se puede editar está en contenido.js -->
 <script src="contenido.js"></script>
+<script src="juego-yorkie.js"></script>
 <script>
 (function () {
   var C = window.CONFIG, DIAS = window.DIAS;
@@ -392,7 +407,8 @@
     meme:   { label: "Meme del día", emoji: "😂" },
     carta:  { label: "Cartita", emoji: "💌" },
     reto:   { label: "Reto", emoji: "🎯" },
-    broma:  { label: "Top secret", emoji: "🤫" }
+    broma:  { label: "Top secret", emoji: "🤫" },
+    juego:  { label: "Minijuego", emoji: "🎮" }
   };
 
   // ----- fecha "de hoy" (o simulada en modo prueba) -----
@@ -413,7 +429,12 @@
   var abiertas = [];
   // ?reset=CLAVE → borra las puertas abiertas guardadas en ESTE móvil/navegador
   if (C.claveVistaPrevia && params.get("reset") === C.claveVistaPrevia) {
-    try { localStorage.removeItem(KEY); } catch (e) {}
+    try {
+      for (var k = localStorage.length - 1; k >= 0; k--) {
+        var nombreClave = localStorage.key(k);
+        if (nombreClave && nombreClave.indexOf(KEY) === 0) localStorage.removeItem(nombreClave);
+      }
+    } catch (e) {}
     history.replaceState(null, "", location.pathname);
   }
   function cargar() {
@@ -426,8 +447,26 @@
   }
   cargar();
 
+  // minijuegos ganados (para enseñar el mensaje desbloqueado)
+  var ganadosMem = {};
+  function juegoGanado(d) {
+    if (ganadosMem[d]) return true;
+    if (preview) return false;
+    try { return localStorage.getItem(KEY + "-juego-" + d) === "1"; } catch (e) { return false; }
+  }
+  function marcarGanado(d) {
+    ganadosMem[d] = true;
+    if (preview) return;
+    try { localStorage.setItem(KEY + "-juego-" + d, "1"); } catch (e) {}
+  }
+
   function datosDe(d) {
-    for (var i = 0; i < DIAS.length; i++) if (DIAS[i].dia === d) return DIAS[i];
+    for (var i = 0; i < DIAS.length; i++) if (DIAS[i].dia === d) {
+      var x = DIAS[i];
+      x.tipo = String(x.tipo || "carta").toLowerCase();   // "Plan" también vale
+      if (!TIPOS[x.tipo]) x.tipo = "carta";
+      return x;
+    }
     return { dia: d, tipo: "carta", titulo: "Sorpresa", mensaje: "" };
   }
   function esc(s) {
@@ -566,12 +605,29 @@
       h += '<img src="' + esc(x.imagen) + '" alt="" onerror="this.outerHTML=\'<div class=missing>Aquí va una imagen: ' +
            esc(x.imagen).replace(/'/g, "") + '</div>\'">';
     }
+    if (x.tipo === "juego") {
+      if (juegoGanado(d)) {
+        h += '<div class="premio"><span>🏆 Mensaje desbloqueado</span><p>' + esc(x.mensajeVictoria) + "</p></div>";
+      }
+      h += '<button class="play-btn" type="button" id="jugar">' + (juegoGanado(d) ? "🐾 Jugar otra vez" : "🐾 ¡Jugar!") + "</button>";
+    }
     if (x.enlace) h += '<p class="msg"><a href="' + esc(x.enlace) + '" target="_blank" rel="noopener">' + esc(x.textoEnlace || "Ábrelo aquí") + "</a></p>";
     if (x.nota) h += '<p class="nota">' + esc(x.nota) + "</p>";
     document.getElementById("contenido").innerHTML = h;
     card.className = "card tipo-" + x.tipo;
     card.scrollTop = 0;
     prepararVideo(card.querySelector("video"), vid);
+    var jb = document.getElementById("jugar");
+    if (jb && window.JuegoYorkie) jb.addEventListener("click", function () {
+      window.JuegoYorkie.abrir({
+        titulo: x.tituloJuego || "¡Ayuda al yorkie!",
+        perro: x.perro,
+        destino: C.nombre,
+        mensajeVictoria: x.mensajeVictoria,
+        onWin: function () { marcarGanado(d); },
+        onClose: function (gano) { if (gano) abrirModal(d); }
+      });
+    });
     modal.hidden = false;
     document.documentElement.classList.add("modal-open");   // que no se mueva el fondo en el iPhone
     document.getElementById("cerrar").focus({ preventScroll: true });
