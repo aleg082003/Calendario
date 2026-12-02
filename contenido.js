@@ -16,6 +16,9 @@
      mensaje     → el texto
      imagen      → ruta a una foto/meme, ej: "memes/dia03.jpg"
                    (mete la imagen en la carpeta memes con ese nombre)
+     video       → ruta a un vídeo, ej: "memes/dia02.mp4"
+                   (mejor .mp4 y que pese poco, menos de 20 MB)
+                   ¡OJO! la ruta va en "video", no en "titulo"
      enlace      → un link (canción de Spotify, vídeo, etc.)
      textoEnlace → el texto del link
      nota        → frase final en letra “a mano”
@@ -31,7 +34,12 @@ window.CONFIG = {
   nombre: "María",
   anio: 2026,
   claveVistaPrevia: "chuleta-secreta",
-  firma: "Con todo mi amor, Ale ♥",
+  firma: "De parte de tu Mangapeste ♥",
+
+  // Pantalla de bienvenida (lo primero que ve al entrar)
+  bienvenidaTitulo: "Hola, María",
+  bienvenidaTexto:  "Te he preparado una cosilla espero que te guste.\nCada día de diciembre se abre una puerta nueva, lo que viene siendo un calendario de adviento, pero sin chocolate jeje.",
+  bienvenidaBoton:  "Empezar ✨",
 
   textoAntes:   "Faltan {n} para que empiece lo bueno…",
   textoDurante: "Hoy es {n} de diciembre: tienes una puerta nueva esperándote",
@@ -40,9 +48,9 @@ window.CONFIG = {
   // Lo que sale si intenta abrir una puerta antes de tiempo ({n} = días que faltan)
   frasesBloqueado: [
     "Quieta ahí, cotilla 👀 Faltan {n}",
-    "Ni lo intentes, María 😏 Faltan {n}",
-    "Paciencia, que es una virtud… faltan {n}",
-    "Esta puerta está cerrada con amor y candado 🔒 ({n})",
+    "Ese dia no es hoy Manga Faltan {n}",
+    "Bruno lo haria mejor que tu... Faltan {n}",
+    "Ni de Broma me hace gracia 😑 ({n})",
     "Error 404: paciencia no encontrada. Faltan {n}"
   ]
 };
@@ -50,12 +58,13 @@ window.CONFIG = {
 window.DIAS = [
   { dia: 1, tipo: "carta", emoji: "💌",
     titulo: "Empieza la cuenta atrás",
-    mensaje: "Durante 25 días vas a tener una sorpresa cada día. Algunas serán regalos, otras planes, otras tonterías… pero todas son para ti.\n\nRegla número 1: no se vale abrir puertas antes de tiempo.",
+    mensaje: "Durante 25 días vas a tener una sorpresa cada día grata o no tan grata. Algunas serán regalos, otras planes, otro meme o gilipolleces… pero todas son para ti.\n\nRegla número 1: no se vale abrir puertas antes de tiempo. (no hay mas reglas)",
     nota: "Te quiero muchísimo" },
 
-  { dia: 2, tipo: "vale", emoji: "💆‍♀️",
-    titulo: "Vale por un masaje de 20 minutos",
-    condiciones: "Sin quejas, sin prisas y sin ‘ya está, ¿no?’ a los 5 minutos." },
+  { dia: 2, tipo: "meme", emoji: "😂",
+    titulo: "Meme del día",
+    video: "memes/dia02.mp4",
+    nota: "ayer no nos vimos pero mira esto" },
 
   { dia: 3, tipo: "meme", emoji: "😂",
     titulo: "Hoy no nos vemos, pero toma esto",
