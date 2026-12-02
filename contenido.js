@@ -8,7 +8,7 @@
 
    TIPOS disponibles (cambian la etiqueta y el color de la tarjeta):
      "regalo"  🎁   "plan"  📅   "vale"  🎟️   "meme"  😂
-     "carta"   💌   "reto"  🎯   "broma" 🤫   "juego" 🎮   "test" ❓   "elegir" 🤔   "memory" 🧠
+     "carta"   💌   "reto"  🎯   "broma" 🤫   "juego" 🎮   "test" ❓   "elegir" 🤔   "memory" 🧠   "puzle" 🧩
    (escríbelos siempre en minúscula)
 
    MINIJUEGO (tipo "juego", mira el día 3):
@@ -155,13 +155,20 @@ window.DIAS = [
       { imagen: "memes/Maria.jpeg", texto: "Maria" },
       { imagen: "memes/Gata.jpeg", texto: "Gata" }
     ],
-    mensajeVictoria: "✏️ ¡Tienes más memoria que yo! Escribe aquí el mensaje que le sale al ganar." },
+    mensajeVictoria: "No esta mal😒" },
 
   // (antes el día 9 era el "Reto: la foto más fea"; si lo quieres, pásalo a otro día)
   
-  { dia: 10, tipo: "plan", emoji: "🔭",
-    titulo: "Nos vamos a la Casa de la Ciencia",
-    mensaje: "Plan de cerebritos: visita a la Casa de la Ciencia. Prometo no hacerme el listo leyendo todos los carteles en voz alta.\n✏️ (Pon aquí el día que vais)" },
+  { dia: 10, tipo: "puzle", emoji: "🧩",
+    titulo: "Puzle de nosotros",
+    mensaje: "Toca dos piezas para cambiarlas de sitio. A ver cuánto tardas 😏",
+    // --- el puzle ---
+    foto: "memes/us.jpeg",
+    piezas: 4,                     // 4 = 4×4 (16 piezas). Pon 5 para más difícil, 3 para más fácil
+    mensajeVictoria: "we we we wekete" },
+
+  // (antes el día 10 era "Nos vamos a la Casa de la Ciencia"; si lo quieres, pásalo a otro día:
+  //  "Plan de cerebritos: visita a la Casa de la Ciencia. Prometo no hacerme el listo leyendo todos los carteles en voz alta.")
 
   { dia: 11, tipo: "vale", emoji: "🥐",
     titulo: "Vale por un desayuno a domicilio",

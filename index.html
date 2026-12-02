@@ -215,6 +215,29 @@
   .quiz-res p { font-family: "Caveat", cursive; font-size: 25px; line-height: 1.25; color: var(--red-dark); margin: 0 0 6px; }
   .tipo-elegir .tag { background: #c2185b; }
   .tipo-memory .tag { background: #3f7cac; }
+  .tipo-puzle .tag { background: #2e5a4c; }
+  .puz {
+    position: relative; display: grid; gap: 2px; width: 100%; max-width: 340px; margin: 0 auto 10px;
+    background: var(--ink); border: 3px solid var(--ink); border-radius: 12px; overflow: hidden;
+    transition: gap .5s, border-color .5s;
+  }
+  .puz-p { background-repeat: no-repeat; background-color: #ddd; cursor: pointer; outline: none; -webkit-user-select: none; user-select: none; }
+  .puz-p.sel { box-shadow: inset 0 0 0 3px var(--gold); filter: brightness(1.15); }
+  .puz-p.swap { animation: puzSwap .3s ease-out; }
+  @keyframes puzSwap { from { scale: .85; } }
+  .puz.done { gap: 0; border-color: #4caf50; }
+  .puz .puz-peek-img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    opacity: 0; pointer-events: none; transition: opacity .25s;
+    margin: 0; max-width: none; border-radius: 0;
+  }
+  .puz.peek .puz-peek-img { opacity: 1; }
+  .card .puz-final { margin: 0 auto 12px; }
+  .puz-peek {
+    cursor: pointer; font: 700 14px "Nunito", system-ui, sans-serif; color: var(--ink);
+    background: #fff; border: 2px solid #eadcc8; border-radius: 999px; padding: 8px 16px; margin-bottom: 6px;
+  }
+  .puz-final { display: block; width: 100%; max-width: 340px; margin: 0 auto 12px; border-radius: 12px; border: 3px solid #4caf50; }
   .mem-status { font-size: 13px; font-weight: 700; color: var(--ink-soft); margin: 2px 0 8px; }
   .mem-grid { display: grid; gap: 8px; margin: 0 0 10px; }
   .mem-card { aspect-ratio: 3 / 4; perspective: 600px; cursor: pointer; outline: none; -webkit-user-select: none; user-select: none; }
@@ -494,7 +517,8 @@
     juego:  { label: "Minijuego", emoji: "🎮" },
     test:   { label: "Test", emoji: "❓" },
     elegir: { label: "Tú eliges", emoji: "🤔" },
-    memory: { label: "Minijuego", emoji: "🧠" }
+    memory: { label: "Minijuego", emoji: "🧠" },
+    puzle:  { label: "Puzle", emoji: "🧩" }
   };
 
   // ----- fecha "de hoy" (o simulada en modo prueba) -----
@@ -716,6 +740,9 @@
     if (x.tipo === "memory") {
       h += '<div class="memory"></div>';
     }
+    if (x.tipo === "puzle") {
+      h += '<div class="puzle"></div>';
+    }
     if (x.tipo === "juego") {
       if (juegoGanado(d)) {
         h += '<div class="premio"><span>🏆 Mensaje desbloqueado</span><p>' + esc(x.mensajeVictoria) + "</p></div>";
@@ -731,6 +758,7 @@
     if (x.tipo === "test") prepararTest(x, d);
     if (x.tipo === "elegir") prepararElegir(x, d);
     if (x.tipo === "memory") prepararMemory(x, d, card.querySelector(".memory"), !juegoGanado(d));
+    if (x.tipo === "puzle") prepararPuzle(x, d, card.querySelector(".puzle"), !juegoGanado(d));
     var jb = document.getElementById("jugar");
     if (jb && window.JuegoYorkie) jb.addEventListener("click", function () {
       window.JuegoYorkie.abrir({
@@ -887,6 +915,89 @@
       cont.appendChild(res);
       status.textContent = "¡Completado! 🎉";
       setTimeout(function () { res.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 50);
+    }
+  }
+
+  // ----- Puzle: la foto partida en N×N piezas; se tocan dos para intercambiarlas -----
+  function prepararPuzle(x, d, cont, jugar) {
+    if (!cont) return;
+    var src = enMemes(x.foto || x.imagenPuzle || ""), N = Math.max(2, Math.min(8, +x.piezas || 4));
+    if (!jugar) {
+      cont.innerHTML = '<img class="puz-final" src="' + esc(src) + '" alt="">' +
+        '<div class="premio"><span>🏆 Puzle completado</span><p>' + esc(x.mensajeVictoria) + "</p></div>" +
+        '<button class="play-btn" type="button">🧩 Jugar otra vez</button>';
+      cont.querySelector(".play-btn").addEventListener("click", function () { prepararPuzle(x, d, cont, true); });
+      return;
+    }
+    cont.innerHTML = '<p class="mem-status">Cargando la foto…</p>';
+    var im = new Image();
+    im.onerror = function () { cont.innerHTML = '<div class="missing">No encuentro la foto del puzle: ' + esc(src) + "</div>"; };
+    im.onload = function () { montar(im.naturalWidth / im.naturalHeight); };
+    im.src = src;
+
+    function montar(ratio) {
+      var total = N * N, orden = [], i;
+      for (i = 0; i < total; i++) orden.push(i);
+      // barajar hasta que casi ninguna pieza esté ya en su sitio
+      do {
+        for (i = total - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = orden[i]; orden[i] = orden[j]; orden[j] = t; }
+      } while (orden.filter(function (v, k) { return v === k; }).length > 1);
+
+      var piezas = "";
+      for (i = 0; i < total; i++) piezas += '<div class="puz-p" role="button" tabindex="0" data-s="' + i + '"></div>';
+      cont.innerHTML = '<p class="mem-status"></p>' +
+        '<div class="puz" style="aspect-ratio:' + ratio + ";grid-template-columns:repeat(" + N + ',1fr)">' + piezas +
+        '<img class="puz-peek-img" src="' + esc(src) + '" alt=""></div>' +
+        '<button class="puz-peek" type="button">👀 Ver la foto un momento</button>';
+      var board = cont.querySelector(".puz"), ps = cont.querySelectorAll(".puz-p"), status = cont.querySelector(".mem-status");
+      var sel = null, movs = 0, hecho = false;
+
+      function pintar(slot) {
+        var tile = orden[slot], r = Math.floor(tile / N), c = tile % N, el = ps[slot];
+        el.style.backgroundImage = 'url("' + src.replace(/"/g, "%22") + '")';
+        el.style.backgroundSize = (N * 100) + "% " + (N * 100) + "%";
+        el.style.backgroundPosition = (N === 1 ? 0 : c / (N - 1) * 100) + "% " + (N === 1 ? 0 : r / (N - 1) * 100) + "%";
+      }
+      function pintarStatus() { status.textContent = "Movimientos: " + movs; }
+      for (i = 0; i < total; i++) pintar(i);
+      pintarStatus();
+
+      function tocar(el) {
+        if (hecho) return;
+        var s = +el.dataset.s;
+        if (sel === null) { sel = s; el.classList.add("sel"); return; }
+        var a = sel; sel = null;
+        ps[a].classList.remove("sel");
+        if (a === s) return;
+        var t = orden[a]; orden[a] = orden[s]; orden[s] = t;
+        pintar(a); pintar(s); movs++; pintarStatus();
+        [ps[a], ps[s]].forEach(function (p) { p.classList.remove("swap"); void p.offsetWidth; p.classList.add("swap"); });
+        if (orden.every(function (v, k) { return v === k; })) ganar();
+      }
+      Array.prototype.forEach.call(ps, function (el) {
+        el.addEventListener("click", function () { tocar(el); });
+        el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tocar(el); } });
+      });
+
+      var peekBtn = cont.querySelector(".puz-peek"), peekT;
+      peekBtn.addEventListener("click", function () {
+        board.classList.add("peek"); clearTimeout(peekT);
+        peekT = setTimeout(function () { board.classList.remove("peek"); }, 1500);
+      });
+
+      function ganar() {
+        hecho = true;
+        marcarGanado(d);
+        board.classList.add("done");
+        peekBtn.remove();
+        status.textContent = "¡Completado en " + movs + " movimientos! 🎉";
+        explotar(board, 40);
+        var res = document.createElement("div");
+        res.className = "quiz-res ok";
+        res.innerHTML = "<strong>🧩 ¡Puzle completado!</strong><p>" + esc(x.mensajeVictoria) + "</p>";
+        cont.appendChild(res);
+        setTimeout(function () { res.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 600);
+      }
     }
   }
 
