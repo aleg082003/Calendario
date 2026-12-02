@@ -8,7 +8,7 @@
 
    TIPOS disponibles (cambian la etiqueta y el color de la tarjeta):
      "regalo"  🎁   "plan"  📅   "vale"  🎟️   "meme"  😂
-     "carta"   💌   "reto"  🎯   "broma" 🤫   "juego" 🎮   "test" ❓   "elegir" 🤔
+     "carta"   💌   "reto"  🎯   "broma" 🤫   "juego" 🎮   "test" ❓   "elegir" 🤔   "memory" 🧠
    (escríbelos siempre en minúscula)
 
    MINIJUEGO (tipo "juego", mira el día 3):
@@ -84,7 +84,7 @@ window.DIAS = [
     nota: "Te quiero muchísimo" },
 
   { dia: 2, tipo: "meme", emoji: "😂",
-    titulo: "Ayer no nos vimos pero mira esto",
+    titulo: "Antes de ayer no nos vimos pero mira esto",
     video: "memes/dia02.mp4",
     nota: "" },
 
@@ -140,11 +140,25 @@ window.DIAS = [
     titulo: "Hoy toca meme",
     imagen: "memes/dia7.gif",
     mensaje:"Maria en cuanto ve el tarot redondito"},
-  
-  { dia: 9, tipo: "reto", emoji: "📸",
-    titulo: "Reto: la foto más fea",
-    mensaje: "La próxima vez que nos veamos hay que hacerse la foto más fea posible juntos. Gana quien salga peor. Premio: el otro invita al café." },
 
+  { dia: 9, tipo: "memory", emoji: "🧠",
+    titulo: "Jueguecito de memoria",
+    mensaje: "Encuentra todas las parejas 👇",
+    // --- el memory ---
+    // Cada carta puede ser { emoji: "🐶", texto: "Bruno" } o una foto: "memes/foto1.jpg"
+    // (máximo 8 cartas distintas; cada una sale 2 veces)
+    cartas: [
+      { imagen: "memes/Bruno.jpeg", texto: "Bruno" },
+      { imagen: "memes/pies.jpeg", texto: "pie de mi niña" },
+      { imagen: "memes/alepollito.jpeg", texto: "yo" },
+      { imagen: "memes/Ale.jpeg", texto: "yox2" },
+      { imagen: "memes/Maria.jpeg", texto: "Maria" },
+      { imagen: "memes/Gata.jpeg", texto: "Gata" }
+    ],
+    mensajeVictoria: "✏️ ¡Tienes más memoria que yo! Escribe aquí el mensaje que le sale al ganar." },
+
+  // (antes el día 9 era el "Reto: la foto más fea"; si lo quieres, pásalo a otro día)
+  
   { dia: 10, tipo: "plan", emoji: "🔭",
     titulo: "Nos vamos a la Casa de la Ciencia",
     mensaje: "Plan de cerebritos: visita a la Casa de la Ciencia. Prometo no hacerme el listo leyendo todos los carteles en voz alta.\n✏️ (Pon aquí el día que vais)" },

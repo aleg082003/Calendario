@@ -214,6 +214,35 @@
   .quiz-res strong { display: block; font-size: 18px; margin-bottom: 6px; }
   .quiz-res p { font-family: "Caveat", cursive; font-size: 25px; line-height: 1.25; color: var(--red-dark); margin: 0 0 6px; }
   .tipo-elegir .tag { background: #c2185b; }
+  .tipo-memory .tag { background: #3f7cac; }
+  .mem-status { font-size: 13px; font-weight: 700; color: var(--ink-soft); margin: 2px 0 8px; }
+  .mem-grid { display: grid; gap: 8px; margin: 0 0 10px; }
+  .mem-card { aspect-ratio: 3 / 4; perspective: 600px; cursor: pointer; outline: none; -webkit-user-select: none; user-select: none; }
+  .mem-card:focus-visible .mem-back { box-shadow: 0 0 0 3px var(--gold); }
+  .mem-inner { position: relative; width: 100%; height: 100%; transition: transform .45s cubic-bezier(.3,1.3,.5,1); transform-style: preserve-3d; -webkit-transform-style: preserve-3d; }
+  .mem-card.flip .mem-inner { transform: rotateY(180deg); }
+  .mem-back, .mem-front {
+    position: absolute; inset: 0; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    -webkit-backface-visibility: hidden; backface-visibility: hidden; overflow: hidden;
+  }
+  .mem-back {
+    color: rgba(255,255,255,.9); font-size: 22px; background-color: var(--red);
+    background-image: radial-gradient(rgba(255,255,255,.18) 1.5px, transparent 1.5px); background-size: 10px 10px;
+    box-shadow: inset 0 0 0 3px rgba(255,255,255,.25), 0 3px 0 rgba(0,0,0,.15);
+  }
+  .mem-front { background: #fff; border: 2px solid #eadcc8; transform: rotateY(180deg); transition: border-color .2s, box-shadow .2s; }
+  .mem-front img { width: 100%; height: 100%; object-fit: cover; }
+  .mem-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 3px 3px;
+    font-size: 9px; font-weight: 800; color: #fff; text-align: center; line-height: 1.1;
+    background: linear-gradient(transparent, rgba(0,0,0,.65));
+  }
+  .mem-emoji { font-size: clamp(26px, 8vw, 36px); line-height: 1; }
+  .mem-txt { font-size: 10px; font-weight: 700; color: var(--ink-soft); text-align: center; line-height: 1.1; padding: 0 2px; }
+  .mem-card.ok .mem-front { border-color: #4caf50; box-shadow: 0 0 0 3px rgba(76,175,80,.3); }
+  .mem-card.ok .mem-inner { animation: memOk .5s; }
+  @keyframes memOk { 50% { scale: 1.08; } }
+  .mem-card.nope .mem-front { border-color: #e0475a; }
   .quiz-op.pick { background: #fde7ef; border-color: #e98aa0; }
   .quiz-op.pick .quiz-n { background: #e0477e; color: #fff; }
   .quiz-res.pick { background: #fff0f5; border: 2px dashed #e98aa0; }
@@ -464,7 +493,8 @@
     broma:  { label: "Top secret", emoji: "🤫" },
     juego:  { label: "Minijuego", emoji: "🎮" },
     test:   { label: "Test", emoji: "❓" },
-    elegir: { label: "Tú eliges", emoji: "🤔" }
+    elegir: { label: "Tú eliges", emoji: "🤔" },
+    memory: { label: "Minijuego", emoji: "🧠" }
   };
 
   // ----- fecha "de hoy" (o simulada en modo prueba) -----
@@ -683,6 +713,9 @@
         return '<button class="quiz-op" type="button" data-i="' + i + '"><span class="quiz-n">' + (i + 1) + "</span><span>" + esc(txt) + "</span></button>";
       }).join("") + '</div><div class="quiz-res pick" hidden></div></div>';
     }
+    if (x.tipo === "memory") {
+      h += '<div class="memory"></div>';
+    }
     if (x.tipo === "juego") {
       if (juegoGanado(d)) {
         h += '<div class="premio"><span>🏆 Mensaje desbloqueado</span><p>' + esc(x.mensajeVictoria) + "</p></div>";
@@ -697,6 +730,7 @@
     prepararVideo(card.querySelector("video"), vid);
     if (x.tipo === "test") prepararTest(x, d);
     if (x.tipo === "elegir") prepararElegir(x, d);
+    if (x.tipo === "memory") prepararMemory(x, d, card.querySelector(".memory"), !juegoGanado(d));
     var jb = document.getElementById("jugar");
     if (jb && window.JuegoYorkie) jb.addEventListener("click", function () {
       window.JuegoYorkie.abrir({
@@ -781,6 +815,79 @@
     var previa = eleccionMem[d];
     if (previa == null && !preview) { try { var v = localStorage.getItem(clave); if (v !== null) previa = +v; } catch (e) {} }
     if (previa != null) elegir(previa, false);
+  }
+
+  // ----- Memory de parejas -----
+  var CARTAS_MEMORY = [
+    { emoji: "🐶", texto: "Bruno" }, { emoji: "🐈‍⬛", texto: "Gata" }, { emoji: "🎩", texto: "Virgilio" },
+    { emoji: "🦷", texto: "Diente" }, { emoji: "🎮", texto: "Mando rosa" }, { emoji: "❤️", texto: "Te quiero" }
+  ];
+  // si una foto no lleva carpeta ("Bruno.jpeg"), se busca en memes/
+  function enMemes(r) { return r && r.indexOf("/") === -1 ? "memes/" + r : r; }
+  function caraCarta(c) {
+    if (typeof c === "string") {
+      if (/\.(jpe?g|png|gif|webp)$/i.test(c) || c.indexOf("/") > -1) return '<img src="' + esc(enMemes(c)) + '" alt="">';
+      return '<span class="mem-emoji">' + esc(c) + "</span>";
+    }
+    if (c.imagen) {
+      return '<img src="' + esc(enMemes(c.imagen)) + '" alt="">' + (c.texto ? '<span class="mem-cap">' + esc(c.texto) + "</span>" : "");
+    }
+    return '<span class="mem-emoji">' + esc(c.emoji || "⭐") + "</span>" + (c.texto ? '<span class="mem-txt">' + esc(c.texto) + "</span>" : "");
+  }
+  function prepararMemory(x, d, cont, jugar) {
+    if (!cont) return;
+    if (!jugar) {
+      cont.innerHTML = '<div class="premio"><span>🏆 Mensaje desbloqueado</span><p>' + esc(x.mensajeVictoria) + "</p></div>" +
+                       '<button class="play-btn" type="button">🧠 Jugar otra vez</button>';
+      cont.querySelector(".play-btn").addEventListener("click", function () { prepararMemory(x, d, cont, true); });
+      return;
+    }
+    var base = (x.cartas && x.cartas.length ? x.cartas : CARTAS_MEMORY).slice(0, 8);
+    var mazo = [];
+    base.forEach(function (c, i) { mazo.push(i, i); });
+    for (var i = mazo.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmp = mazo[i]; mazo[i] = mazo[j]; mazo[j] = tmp; }
+    var cols = mazo.length > 12 ? 4 : (mazo.length > 9 ? 4 : 3);
+    cont.innerHTML = '<p class="mem-status"></p><div class="mem-grid" style="grid-template-columns:repeat(' + cols + ',1fr)">' +
+      mazo.map(function (id, k) {
+        return '<div class="mem-card" role="button" tabindex="0" data-k="' + k + '" aria-label="Carta"><div class="mem-inner">' +
+               '<div class="mem-back">♥</div><div class="mem-front">' + caraCarta(base[id]) + "</div></div></div>";
+      }).join("") + "</div>";
+    var cartas = cont.querySelectorAll(".mem-card"), status = cont.querySelector(".mem-status");
+    var primera = null, bloqueo = false, intentos = 0, parejas = 0, total = base.length;
+    function pintarStatus() { status.textContent = "Parejas: " + parejas + "/" + total + "  ·  Intentos: " + intentos; }
+    pintarStatus();
+    function tocar(el) {
+      var k = +el.dataset.k;
+      if (bloqueo || el.classList.contains("flip")) return;
+      el.classList.add("flip");
+      if (primera === null) { primera = el; return; }
+      intentos++;
+      var a = primera; primera = null;
+      if (mazo[+a.dataset.k] === mazo[k]) {
+        parejas++;
+        setTimeout(function () { a.classList.add("ok"); el.classList.add("ok"); }, 350);
+        if (parejas === total) setTimeout(ganarMemory, 900);
+      } else {
+        bloqueo = true;
+        setTimeout(function () { a.classList.add("nope"); el.classList.add("nope"); }, 380);
+        setTimeout(function () { a.classList.remove("flip", "nope"); el.classList.remove("flip", "nope"); bloqueo = false; }, 950);
+      }
+      pintarStatus();
+    }
+    Array.prototype.forEach.call(cartas, function (el) {
+      el.addEventListener("click", function () { tocar(el); });
+      el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tocar(el); } });
+    });
+    function ganarMemory() {
+      marcarGanado(d);
+      explotar(cont, 40);
+      var res = document.createElement("div");
+      res.className = "quiz-res ok";
+      res.innerHTML = "<strong>🏆 ¡Todas las parejas en " + intentos + " intentos!</strong><p>" + esc(x.mensajeVictoria) + "</p>";
+      cont.appendChild(res);
+      status.textContent = "¡Completado! 🎉";
+      setTimeout(function () { res.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 50);
+    }
   }
 
   // El iPhone solo deja reproducir solo un vídeo si está en silencio:
