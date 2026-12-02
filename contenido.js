@@ -8,13 +8,27 @@
 
    TIPOS disponibles (cambian la etiqueta y el color de la tarjeta):
      "regalo"  🎁   "plan"  📅   "vale"  🎟️   "meme"  😂
-     "carta"   💌   "reto"  🎯   "broma" 🤫   "juego" 🎮
+     "carta"   💌   "reto"  🎯   "broma" 🤫   "juego" 🎮   "test" ❓   "elegir" 🤔
    (escríbelos siempre en minúscula)
 
    MINIJUEGO (tipo "juego", mira el día 3):
      tituloJuego     → título de la pantalla del juego
      perro           → nombre del yorkie
      mensajeVictoria → el mensaje que le sale cuando gana
+
+   TEST (tipo "test", mira el día 5):
+     pregunta   → la pregunta
+     opciones   → las 4 respuestas, en orden 1, 2, 3, 4
+     correcta   → el número de la buena (1, 2, 3 o 4)
+     respuesta  → lo que sale si acierta
+     textoFallo → lo que sale si falla (encima del meme)
+     memeFallo  → ruta del meme si falla (imagen o vídeo)
+
+   TÚ ELIGES (tipo "elegir", mira el día 7): no hay respuesta buena,
+   cada opción saca su propio mensaje al tocarla.
+     pregunta → la pregunta de arriba
+     opciones → lista de { texto: "...", mensaje: "..." }
+                (puedes añadir imagen: "memes/x.jpg" a cualquiera)
 
    CAMPOS de cada día (todos opcionales salvo dia, tipo y titulo):
      emoji       → el dibujito que se ve al abrir la puerta
@@ -70,9 +84,9 @@ window.DIAS = [
     nota: "Te quiero muchísimo" },
 
   { dia: 2, tipo: "meme", emoji: "😂",
-    titulo: "Meme del día",
+    titulo: "Ayer no nos vimos pero mira esto",
     video: "memes/dia02.mp4",
-    nota: "ayer no nos vimos pero mira esto" },
+    nota: "" },
 
   { dia: 3, tipo: "juego", emoji: "❤️",
     titulo: "Nuestro aniversarioooooo",
@@ -80,31 +94,53 @@ window.DIAS = [
     // --- solo para el juego ---
     tituloJuego: "¡Ayuda a Bruno!",
     perro: "Bruno",
-    mensajeVictoria: "✏️ ¡Feliz aniversarioooo siempre juntos, mi amor! Eres la mejor novia del universo 3 años y los que quedan💕.",
+    mensajeVictoria: "¡Feliz aniversarioooo siempre juntos, mi amor! Eres la mejor novia del universo 3 años y los que quedan💕.",
     nota: "" },
 
   { dia: 4, tipo: "plan", emoji: "🍿",
-    titulo: "Hoy no vemoooooooh",
+    titulo: "Hoy nos vemoooooooh",
+    imagen: "memes/dia4.webp",
+    mensaje: "De aqui a 2 horas estamos durmiendo asi" },
+
+  { dia: 5, tipo: "plan", emoji: "🎲",
+    titulo: "Hoy es noche de rol",
     video: "memes/dia03.mp4",
-    mensaje: "Hoy estamos juntitos(mañana a lo mejor hay regalito) y es noche de rol, bruno se esta preparando ya" },
+    mensaje: "Hoy estamos juntitos(mañana a lo mejor hay regalito) y es noche de rol, bruno se esta preparando ya"},
+  
 
-  { dia: 5, tipo: "regalo", emoji: "🎁",
-    titulo: "Regalitooooo",
-    mensaje: "Hoy puede ser puede ser puede seeeeeeeeeer, que haya un regalito" },
+  { dia: 6, tipo: "test", emoji: "🎁",
+    titulo: "Regalitoooooo",
+    mensaje: "Hoy puede ser puede ser puede seeeeeeeeeer, que haya un regalito… pero primero tienes que acertar esto, si lo fallas no hay regalo:",
+    // --- el test ---
+    pregunta: "¿Cual es mi juego favorito que hemos jugado juntos?",
+    opciones: [
+      "Heavy rain",
+      "Dispatch",
+      "Until Dawn",
+      "Plate up ☠️"
+    ],
+    correcta: 2,                   // ✏️ el número de la opción buena (1, 2, 3 o 4)
+    respuesta: "¡Correcto! Pues si tienes regalo",
+    textoFallo: "eeeee hola?",
+    memeFallo: "memes/Fallo1.webp" },  // imagen o vídeo (.jpg, .png, .gif, .webp o .mp4)
 
-  { dia: 6, tipo: "vale", emoji: "🍕",
-    titulo: "Vale por ‘tú eliges dónde cenamos’",
-    condiciones: "Y yo no puedo decir ‘lo que tú quieras’ y luego vetar todas las opciones." },
-
-  { dia: 7, tipo: "regalo", emoji: "🛍️",
-    titulo: "Algo bonito de Zara",
-    mensaje: "Hoy toca regalo de verdad: una prenda de Zara.\n✏️ (Cámbialo por una pista o por lo que sea exactamente)",
-    nota: "Te va a quedar mejor que a la modelo" },
+  { dia: 7, tipo: "elegir", emoji: "🏃",
+    titulo: "Te dejo a tu elección",
+    mensaje: "Hoy mandas tú. Elige lo que quieras (puedes cambiar de opinión, que te conozco).",
+    // --- las opciones: cada una con el mensaje que sale al tocarla ---
+    pregunta: "✏️ ¿Qué hacemos hoy?",
+    opciones: [
+      { texto: "Paseito por Ronda",        mensaje: " Hecho. Lo malo que Bruno no puede venir" },
+      { texto: "Autistada",      mensaje: "LOL, balatrito, jueguecito" },
+      { texto: "Ir por ahi a tomar por culo",        mensaje: "Dar paseito por la montaña" },
+      { texto: "Lo que quiera uste",       mensaje: " Uuuuuuu continuuuuaaaaaa" }
+    ] },
 
   { dia: 8, tipo: "meme", emoji: "🤣",
-    titulo: "Meme del día",
-    imagen: "memes/dia08.jpg" },
-
+    titulo: "Hoy toca meme",
+    imagen: "memes/dia7.gif",
+    mensaje:"Maria en cuanto ve el tarot redondito"},
+  
   { dia: 9, tipo: "reto", emoji: "📸",
     titulo: "Reto: la foto más fea",
     mensaje: "La próxima vez que nos veamos hay que hacerse la foto más fea posible juntos. Gana quien salga peor. Premio: el otro invita al café." },

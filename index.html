@@ -187,6 +187,42 @@
   .tipo-broma .tag { background: var(--ink); }
   .tipo-reto .tag { background: #6a4c93; }
   .tipo-juego .tag { background: #3f7cac; }
+  .tipo-test .tag { background: #d97a2b; }
+  .quiz { text-align: left; margin: 4px 0 10px; }
+  .quiz-q { font-weight: 700; font-size: 18px; line-height: 1.4; text-align: center; margin: 0 0 12px; }
+  .quiz-ops { display: grid; gap: 9px; }
+  .quiz-op {
+    display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer;
+    font: 600 16px "Nunito", system-ui, sans-serif; color: var(--ink);
+    background: #fff; border: 2px solid #eadcc8; border-radius: 14px; padding: 11px 14px;
+    transition: transform .15s, border-color .15s, background .15s;
+  }
+  .quiz-op:active { transform: scale(.97); }
+  .quiz-op:disabled { cursor: default; opacity: .55; }
+  .quiz-op.ok { opacity: 1; background: #e5f5e0; border-color: #4caf50; }
+  .quiz-op.bad { opacity: 1; background: #fde4e4; border-color: #e0475a; animation: shake .45s; }
+  .quiz-n {
+    flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--cream); color: var(--red-dark); font-weight: 800;
+  }
+  .quiz-op.ok .quiz-n { background: #4caf50; color: #fff; }
+  .quiz-op.bad .quiz-n { background: #e0475a; color: #fff; }
+  .quiz-res { margin-top: 14px; text-align: center; border-radius: 14px; padding: 12px; animation: pop .45s cubic-bezier(.3,1.5,.5,1); }
+  .quiz-res[hidden] { display: none; }
+  .quiz-res.ok { background: #eef8ea; border: 2px dashed #4caf50; }
+  .quiz-res.bad { background: #fdeeee; border: 2px dashed #e0475a; }
+  .quiz-res strong { display: block; font-size: 18px; margin-bottom: 6px; }
+  .quiz-res p { font-family: "Caveat", cursive; font-size: 25px; line-height: 1.25; color: var(--red-dark); margin: 0 0 6px; }
+  .tipo-elegir .tag { background: #c2185b; }
+  .quiz-op.pick { background: #fde7ef; border-color: #e98aa0; }
+  .quiz-op.pick .quiz-n { background: #e0477e; color: #fff; }
+  .quiz-res.pick { background: #fff0f5; border: 2px dashed #e98aa0; }
+  .quiz-res img { display: block; max-width: 100%; margin: 8px auto 0; border-radius: 10px; }
+  .retry {
+    margin-top: 8px; cursor: pointer; font: 700 15px "Nunito", system-ui, sans-serif; color: #fff;
+    background: var(--red); border: 0; border-radius: 999px; padding: 10px 22px; box-shadow: 0 4px 0 var(--red-dark);
+  }
+  .retry:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--red-dark); }
   .play-btn {
     display: inline-block; margin: 4px 0 10px; cursor: pointer;
     font: 700 18px "Nunito", system-ui, sans-serif; color: #fff;
@@ -393,11 +429,29 @@
 <div class="toast" id="toast" role="status"></div>
 
 <!-- Todo lo que se puede editar está en contenido.js -->
+<script>
+  // Si hay un fallo al escribir contenido.js (una coma, unas comillas...), lo apuntamos para enseñarlo
+  window.__erroresContenido = [];
+  window.addEventListener("error", function (e) {
+    if (e.filename && /contenido\.js/.test(e.filename)) window.__erroresContenido.push("línea " + e.lineno + ": " + e.message);
+  });
+</script>
 <script src="contenido.js"></script>
 <script src="juego-yorkie.js"></script>
 <script>
 (function () {
   var C = window.CONFIG, DIAS = window.DIAS;
+  if (!C || !DIAS) {
+    var errs = window.__erroresContenido || [];
+    document.getElementById("intro").innerHTML =
+      '<div class="intro-inner" style="font-size:16px;line-height:1.5">' +
+      '<h2 style="font-family:Fraunces,serif;margin:0 0 10px">Ups, hay un fallo en contenido.js 🛠️</h2>' +
+      "<p>Seguramente falta una <b>coma</b> al final de una línea, o unas <b>comillas</b> o una <b>llave }</b>. Revisa lo último que cambiaste.</p>" +
+      (errs.length ? '<p style="background:#fff;border-radius:10px;padding:10px;font-family:monospace;font-size:13px">' +
+        errs.join("<br>").replace(/</g, "&lt;").replace(/&lt;br>/g, "<br>") + "</p>" : "") +
+      "</div>";
+    return;
+  }
   var ANIO = C.anio;
 
   var TIPOS = {
@@ -408,7 +462,9 @@
     carta:  { label: "Cartita", emoji: "💌" },
     reto:   { label: "Reto", emoji: "🎯" },
     broma:  { label: "Top secret", emoji: "🤫" },
-    juego:  { label: "Minijuego", emoji: "🎮" }
+    juego:  { label: "Minijuego", emoji: "🎮" },
+    test:   { label: "Test", emoji: "❓" },
+    elegir: { label: "Tú eliges", emoji: "🤔" }
   };
 
   // ----- fecha "de hoy" (o simulada en modo prueba) -----
@@ -597,13 +653,35 @@
     }
     if (x.mensaje) h += '<p class="msg">' + esc(x.mensaje) + "</p>";
     // vídeo: campo "video", o una "imagen" que en realidad es .mp4/.mov/.webm
-    var vid = x.video || (/\.(mp4|mov|m4v|webm)$/i.test(x.imagen || "") ? x.imagen : "");
+    // da igual si una imagen va en "video" o un vídeo en "imagen": se mira la extensión
+    var esVid = function (r) { return /\.(mp4|mov|m4v|webm)$/i.test(r || ""); };
+    var vid = esVid(x.video) ? x.video : (esVid(x.imagen) ? x.imagen : "");
+    var imgRuta = vid ? "" : (x.imagen || x.video || "");
     if (vid) {
       h += '<div class="video-wrap"><video src="' + esc(vid) + '#t=0.001" playsinline webkit-playsinline muted autoplay loop preload="auto"></video>' +
            '<button class="sound" type="button">🔊 Toca para oír el sonido</button></div>';
-    } else if (x.imagen) {
-      h += '<img src="' + esc(x.imagen) + '" alt="" onerror="this.outerHTML=\'<div class=missing>Aquí va una imagen: ' +
-           esc(x.imagen).replace(/'/g, "") + '</div>\'">';
+    } else if (imgRuta) {
+      h += '<img src="' + esc(imgRuta) + '" alt="" onerror="this.outerHTML=\'<div class=missing>Aquí va una imagen: ' +
+           esc(imgRuta).replace(/'/g, "") + '</div>\'">';
+    }
+    if (x.tipo === "test") {
+      h += '<div class="quiz"><p class="quiz-q">' + esc(x.pregunta) + "</p>";
+      if (juegoGanado(d)) {
+        h += '<div class="quiz-res ok"><strong>✅ ¡Acertaste!</strong><p>' + esc(x.respuesta) + "</p></div>";
+      } else {
+        h += '<div class="quiz-ops">' + (x.opciones || []).map(function (op, i) {
+          return '<button class="quiz-op" type="button" data-i="' + (i + 1) + '"><span class="quiz-n">' + (i + 1) + "</span><span>" + esc(op) + "</span></button>";
+        }).join("") + '</div><div class="quiz-res" hidden></div>';
+      }
+      h += "</div>";
+    }
+    if (x.tipo === "elegir") {
+      h += '<div class="quiz elegir">';
+      if (x.pregunta) h += '<p class="quiz-q">' + esc(x.pregunta) + "</p>";
+      h += '<div class="quiz-ops">' + (x.opciones || []).map(function (op, i) {
+        var txt = typeof op === "string" ? op : op.texto;
+        return '<button class="quiz-op" type="button" data-i="' + i + '"><span class="quiz-n">' + (i + 1) + "</span><span>" + esc(txt) + "</span></button>";
+      }).join("") + '</div><div class="quiz-res pick" hidden></div></div>';
     }
     if (x.tipo === "juego") {
       if (juegoGanado(d)) {
@@ -617,6 +695,8 @@
     card.className = "card tipo-" + x.tipo;
     card.scrollTop = 0;
     prepararVideo(card.querySelector("video"), vid);
+    if (x.tipo === "test") prepararTest(x, d);
+    if (x.tipo === "elegir") prepararElegir(x, d);
     var jb = document.getElementById("jugar");
     if (jb && window.JuegoYorkie) jb.addEventListener("click", function () {
       window.JuegoYorkie.abrir({
@@ -632,6 +712,77 @@
     document.documentElement.classList.add("modal-open");   // que no se mueva el fondo en el iPhone
     document.getElementById("cerrar").focus({ preventScroll: true });
   }
+  // ----- test de 4 opciones: si acierta sale la respuesta, si falla sale un meme -----
+  function prepararTest(x, d) {
+    var ops = card.querySelectorAll(".quiz-op"), res = card.querySelector(".quiz-res");
+    if (!ops.length || !res) return;
+    Array.prototype.forEach.call(ops, function (b) {
+      b.addEventListener("click", function () {
+        var elegida = +b.dataset.i;
+        Array.prototype.forEach.call(ops, function (o) { o.disabled = true; });
+        res.hidden = false;
+        if (elegida === +x.correcta) {
+          b.classList.add("ok");
+          marcarGanado(d);
+          res.className = "quiz-res ok";
+          res.innerHTML = "<strong>✅ ¡Acertaste!</strong><p>" + esc(x.respuesta) + "</p>";
+          explotar(b, 30);
+        } else {
+          b.classList.add("bad");
+          res.className = "quiz-res bad";
+          var m = x.memeFallo || "", h = "<strong>❌ ¡Fallaste!</strong>";
+          if (x.textoFallo) h += "<p>" + esc(x.textoFallo) + "</p>";
+          var esVideo = /\.(mp4|mov|m4v|webm)$/i.test(m);
+          if (esVideo) {
+            h += '<div class="video-wrap"><video src="' + esc(m) + '#t=0.001" playsinline webkit-playsinline muted autoplay loop preload="auto"></video>' +
+                 '<button class="sound" type="button">🔊 Toca para oír el sonido</button></div>';
+          } else if (m) {
+            h += '<img src="' + esc(m) + '" alt="" onerror="this.outerHTML=\'<div class=missing>Aquí va el meme: ' + esc(m).replace(/'/g, "") + '</div>\'">';
+          }
+          h += '<button class="retry" type="button">Intentar otra vez</button>';
+          res.innerHTML = h;
+          if (esVideo) prepararVideo(res.querySelector("video"), m);
+          res.querySelector(".retry").addEventListener("click", function () {
+            var v = res.querySelector("video"); if (v) v.pause();
+            abrirModal(d);
+          });
+        }
+        setTimeout(function () { res.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 50);
+      });
+    });
+  }
+
+  // ----- "tú eliges": todas valen, cada opción suelta su propio mensaje -----
+  var eleccionMem = {};
+  function prepararElegir(x, d) {
+    var ops = card.querySelectorAll(".quiz-op"), res = card.querySelector(".quiz-res");
+    if (!ops.length || !res) return;
+    var clave = KEY + "-eleccion-" + d;
+    function elegir(i, animar) {
+      var op = (x.opciones || [])[i]; if (op == null) return;
+      Array.prototype.forEach.call(ops, function (o) { o.classList.toggle("pick", +o.dataset.i === i); });
+      var msg = typeof op === "string" ? "" : (op.mensaje || "");
+      var h = "<strong>" + esc(typeof op === "string" ? op : op.texto) + "</strong>";
+      if (msg) h += "<p>" + esc(msg) + "</p>";
+      if (op.imagen) h += '<img src="' + esc(op.imagen) + '" alt="" onerror="this.remove()">';
+      res.innerHTML = h; res.hidden = false;
+      if (animar) {
+        res.style.animation = "none"; void res.offsetWidth; res.style.animation = "";
+        explotar(ops[i], 18);
+        setTimeout(function () { res.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 50);
+      }
+      eleccionMem[d] = i;
+      if (!preview) { try { localStorage.setItem(clave, String(i)); } catch (e) {} }
+    }
+    Array.prototype.forEach.call(ops, function (b) {
+      b.addEventListener("click", function () { elegir(+b.dataset.i, true); });
+    });
+    // si ya eligió antes, se lo enseñamos marcado
+    var previa = eleccionMem[d];
+    if (previa == null && !preview) { try { var v = localStorage.getItem(clave); if (v !== null) previa = +v; } catch (e) {} }
+    if (previa != null) elegir(previa, false);
+  }
+
   // El iPhone solo deja reproducir solo un vídeo si está en silencio:
   // empieza mudo en bucle y con un toque se reinicia con sonido.
   function prepararVideo(v, ruta) {
