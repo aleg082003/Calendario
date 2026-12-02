@@ -411,6 +411,11 @@
   // ----- puertas ya abiertas (se recuerdan en su móvil) -----
   var KEY = "adviento-" + ANIO;
   var abiertas = [];
+  // ?reset=CLAVE → borra las puertas abiertas guardadas en ESTE móvil/navegador
+  if (C.claveVistaPrevia && params.get("reset") === C.claveVistaPrevia) {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    history.replaceState(null, "", location.pathname);
+  }
   function cargar() {
     if (preview) return;
     try { abiertas = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { abiertas = []; }
