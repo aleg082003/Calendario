@@ -1,0 +1,5 @@
+Mete aqui los memes / fotos con el nombre que pone en contenido.js
+Por ejemplo: dia03.jpg, dia08.jpg, dia13.jpg, dia17.jpg
+
+Si usas otro nombre o formato (png, gif...), cambia tambien la ruta en contenido.js
+Ejemplo:  imagen: "memes/gato-gordo.png",
