@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "calendario",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:\\Users\\Ale\\AppData\\Local\\Temp\\claude\\3e0ce65fe04371b6\\5fecd837-a360-4673-9a29-afa6335d4158\\scratchpad\\serve.ps1"],
+      "port": 8765
+    }
+  ]
+}

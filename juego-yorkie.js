@@ -347,39 +347,69 @@
     }
   }
 
-  // Virgilio (señor vestido de marrón con sombrero y bigote) y María (flequillo, pelo marrón)
+  // Virgilio (calvo, piel marrón, vestido de vagabundo con su hatillo) y María (flequillo, pelo marrón)
   function persona(k, x) {
     var paso = Math.sin(t * 9 + x * 0.1) * 4;
-    var skin = "#f0c9a6";
+    var vir = k === "virgilio";
+    var skin = vir ? "#8a5a3b" : "#f0c9a6";
     ell(x + 18, GROUND + 1, 16, 3, "rgba(0,0,0,.12)");
     if (k === "maria") {
       rrect(x + 3, GROUND - 76, 30, 34, 10, "#6b3f22");               // melena por detrás
     }
     // piernas
-    var pierna = k === "virgilio" ? "#5a3a22" : "#3f5e8c";
+    var pierna = vir ? "#55596a" : "#3f5e8c";
     rrect(x + 11 + paso, GROUND - 24, 6, 22, 3, pierna);
     rrect(x + 19 - paso, GROUND - 24, 6, 22, 3, pierna);
+    if (vir) rrect(x + 19 - paso, GROUND - 16, 6, 5, 1, "#a0522d");      // remiendo en el pantalón
     rrect(x + 9 + paso, GROUND - 4, 9, 4, 2, "#2b1a14");
     rrect(x + 18 - paso, GROUND - 4, 9, 4, 2, "#2b1a14");
+    if (vir) circ(x + 9 + paso, GROUND - 2.5, 2, skin);                  // dedo asomando por el zapato roto
+    // hatillo de vagabundo (palo al hombro con un pañuelo de lunares)
+    if (vir) {
+      ctx.strokeStyle = "#7a5a3a"; ctx.lineWidth = 2.5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(x + 30, GROUND - 30 + paso * .5); ctx.lineTo(x + 38, GROUND - 78); ctx.stroke();
+      circ(x + 40, GROUND - 80, 8, "#c0392b");
+      tri(x + 36, GROUND - 86, x + 40, GROUND - 92, x + 44, GROUND - 86, "#c0392b");
+      circ(x + 37, GROUND - 81, 1.3, "#fff"); circ(x + 42, GROUND - 78, 1.3, "#fff"); circ(x + 41, GROUND - 84, 1.3, "#fff");
+    }
     // cuerpo
-    var ropa = k === "virgilio" ? "#8b5a2b" : "#e0475a";
+    var ropa = vir ? "#6b6b3a" : "#e0475a";
     rrect(x + 7, GROUND - 52, 22, 32, 8, ropa);
-    if (k === "virgilio") { ctx.fillStyle = "#6e4420"; ctx.fillRect(x + 17, GROUND - 50, 2, 28); circ(x + 18, GROUND - 42, 1.3, "#e9c491"); circ(x + 18, GROUND - 34, 1.3, "#e9c491"); }
+    if (vir) {
+      // abrigo raído: bajo deshilachado y remiendos cosidos
+      for (var f = 0; f < 4; f++) tri(x + 7 + f * 5.5, GROUND - 22, x + 9.7 + f * 5.5, GROUND - 16 - (f % 2) * 2, x + 12.5 + f * 5.5, GROUND - 22, ropa);
+      rrect(x + 10, GROUND - 46, 7, 6, 1, "#a0522d");
+      rrect(x + 20, GROUND - 36, 6, 7, 1, "#5b7a99");
+      ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 0.8; ctx.setLineDash([1.5, 1.5]);
+      ctx.strokeRect(x + 10.5, GROUND - 45.5, 6, 5); ctx.strokeRect(x + 20.5, GROUND - 35.5, 5, 6);
+      ctx.setLineDash([]);
+      ctx.strokeStyle = "rgba(0,0,0,.25)"; ctx.lineWidth = 1;                  // cuerda de cinturón
+      ctx.beginPath(); ctx.moveTo(x + 8, GROUND - 30); ctx.lineTo(x + 28, GROUND - 31); ctx.stroke();
+    }
     // brazos
     rrect(x + 3, GROUND - 50 - paso * .5, 6, 22, 3, ropa);
     rrect(x + 27, GROUND - 50 + paso * .5, 6, 22, 3, ropa);
     circ(x + 6, GROUND - 28 - paso * .5, 3, skin); circ(x + 30, GROUND - 28 + paso * .5, 3, skin);
     // cabeza
     circ(x + 18, GROUND - 63, 12, skin);
+    if (vir) {
+      ell(x + 13, GROUND - 71, 4, 2.2, "rgba(255,255,255,.28)");     // brillo de la calva
+      ell(x + 6.5, GROUND - 62, 2.5, 4, "#9a9a9a");                    // pelillos canosos a los lados
+      ell(x + 29.5, GROUND - 62, 2.5, 4, "#9a9a9a");
+    }
     circ(x + 13, GROUND - 63, 1.8, "#2b1a14"); circ(x + 22, GROUND - 63, 1.8, "#2b1a14");
-    ell(x + 10, GROUND - 58, 2.5, 1.6, "rgba(255,120,150,.4)"); ell(x + 26, GROUND - 58, 2.5, 1.6, "rgba(255,120,150,.4)");
-    if (k === "virgilio") {
-      ell(x + 18, GROUND - 56, 6, 2.4, "#4a2c14");                    // bigote
-      rrect(x + 2, GROUND - 74, 32, 4, 2, "#6e4420");                 // ala del sombrero
-      rrect(x + 8, GROUND - 87, 20, 15, 4, "#8b5a2b");               // copa
-      ctx.fillStyle = "#4a2c14"; ctx.fillRect(x + 8, GROUND - 77, 20, 3);
-      etiqueta("Virgilio", x + 18, GROUND - 92);
+    if (vir) {
+      ctx.save(); ctx.beginPath(); ctx.arc(x + 18, GROUND - 63, 12, 0, Math.PI * 2); ctx.clip();
+      ell(x + 18, GROUND - 53, 11, 6.5, "#8c8c8c");                    // barba descuidada
+      ctx.restore();
+      ell(x + 18, GROUND - 57.5, 5.5, 2, "#6e6e6e");                   // bigote
+      ctx.fillStyle = "#6e6e6e";
+      for (var b = 0; b < 5; b++) ctx.fillRect(x + 10 + b * 3.6, GROUND - 52 + (b % 2), 1, 2);
+      etiqueta("Virgilio", x + 18, GROUND - 96);
     } else {
+      ell(x + 10, GROUND - 58, 2.5, 1.6, "rgba(255,120,150,.4)"); ell(x + 26, GROUND - 58, 2.5, 1.6, "rgba(255,120,150,.4)");
+    }
+    if (!vir) {
       ctx.strokeStyle = "#2b1a14"; ctx.lineWidth = 1.4;              // sonrisa
       ctx.beginPath(); ctx.arc(x + 18, GROUND - 58, 3, 0.2, Math.PI - 0.2); ctx.stroke();
       // pelo de arriba + flequillo recto
